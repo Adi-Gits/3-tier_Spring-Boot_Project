@@ -103,6 +103,12 @@
              <groupId>org.springframework.boot</groupId>
              <artifactId>spring-boot-starter-actuator</artifactId>
           </dependency>
+             <!-- Source: https://mvnrepository.com/artifact/org.owasp/dependency-check-maven -->
+<dependency>
+    <groupId>org.owasp</groupId>
+    <artifactId>dependency-check-maven</artifactId>
+    <version>13.0.0</version>
+</dependency>
     </dependencies>
 
 
