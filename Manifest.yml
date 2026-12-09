@@ -136,6 +136,7 @@ spec:
       labels:
         app: spring-app
     spec:
+      enableServiceLinks: false
       containers:
         - name: spring-app
           image: aaadeshmukh98/java-3tier-app:IMAGE_TAG
