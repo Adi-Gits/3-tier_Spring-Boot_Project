@@ -41,7 +41,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
+                .requestMatchers("/actuator/prometheus",
                     "/register", "/css/**", "/js/**", 
                     "/actuator/health", "/actuator/health/**"
                 ).permitAll()
