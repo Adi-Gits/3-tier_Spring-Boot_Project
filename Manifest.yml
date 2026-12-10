@@ -248,7 +248,6 @@ kind: Service
 metadata:
   name: grafana
 spec:
-  type: LoadBalancer
   selector:
     app: grafana
   ports:
