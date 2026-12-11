@@ -1,156 +1,327 @@
-<div align="center">
-   
-# **3-Tier Spring-Boot App (MongoDB,Memecached,RabbitMQ)**
+# 3-Tier Spring Boot CI/CD Project — AWS, Jenkins & Kubernetes
 
-</div>
+Repository: https://github.com/Adi-Gits/3-tier_Spring-Boot_Project
 
-<div align="center">
-   
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)](https://www.rabbitmq.com/)
-[![Memcached](https://img.shields.io/badge/Memcached-2C3A3A?style=for-the-badge&logo=memcached&logoColor=white)](https://memcached.org/)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)](https://maven.apache.org/)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+This project demonstrates an end-to-end CI/CD workflow for a containerized Spring Boot application deployed to Kubernetes on AWS, with Prometheus and Grafana monitoring.
 
-</div>
+## Architecture
 
-<div align="center">
-
-> A production-ready Spring Boot microservice powered by MongoDB, RabbitMQ, and Memcached. Designed for scalable backends, async messaging, and ultra-fast caching. Containerized with Docker for seamless deployment
-
-</div>
-
-- ✅ Spring Boot REST APIs  
-- ✅ MongoDB Integration  
-- ✅ Dockerized Deployment  
-- ✅ Docker Compose Orchestration  
-- ✅ Clean Maven Project Structure  
-
-
-## **Project Description**
-
-This project showcases a standard 3-tier architecture:
-
-1. **👨‍💻 Presentation Layer** – User interacts via API/UI  
-2. **⚙️ Application Layer** – Spring Boot backend processes logic  
-3. **🗄️ Data Layer** – MongoDB for persistent storage
-
-Ideal for DevOps learners, CI/CD pipelines, Docker orchestration, and cloud-native application testing.
-
-
-
-## **Features**
-
-- Light/dark mode toggle
-- Live previews
-- Fullscreen mode
-- Cross platform
-
-
-##  **Tech Stack**
-
-| Layer               | Technology           |
-|--------------------|----------------------|
-| Frontend (optional) | HTML/CSS (planned)   |
-| Backend             | Java 17, Spring Boot |
-| Database            | MongoDB              |
-| Containerization    | Docker, Docker Compose |
-| Build Tool          | Maven                |
-
-## Prerequisites
-Before you begin, ensure you have:
-
-✅ Java 17+
-
-✅ Maven
-
-✅ Docker
-
-✅ Docker Compose
-
-
-#  **How to Run the Project**
-
-## *Getting Started*:-
-
-Follow these steps to get the project up and running on your machine.
-
----
-
-###   Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/Coding4Deep/3-tier-spring-mongo.git
-cd 3-tier-spring-mongo
+```text
+Developer
+   |
+ GitHub
+   |  Webhook
+   v
+Jenkins on EC2
+   |
+   +--> Maven build/test
+   |
+   +--> Docker build
+   |
+   +--> Docker Hub push
+   |
+   v
+Kubernetes / EKS
+   |
+   +--> Spring Boot Deployment
+   |       |
+   |       +--> Service
+   |       +--> AWS LoadBalancer
+   |
+   +--> MongoDB StatefulSet
+   |       |
+   |       +--> PersistentVolumeClaim
+   |
+   +--> Prometheus
+   |
+   +--> Grafana
 ```
 
----
+## Technology Stack
 
-### Step 2: Build the Spring Boot Application
+| Area | Technology |
+|---|---|
+| Cloud | AWS |
+| Infrastructure | Terraform |
+| Configuration | Ansible |
+| Source Control | GitHub |
+| CI/CD | Jenkins |
+| Application | Java / Spring Boot |
+| Build | Maven |
+| Containerization | Docker |
+| Registry | Docker Hub |
+| Orchestration | Kubernetes / Amazon EKS |
+| Database | MongoDB |
+| Monitoring | Prometheus |
+| Visualization | Grafana |
 
-```bash
-./mvnw clean package
+## What this project demonstrates
+
+- AWS infrastructure provisioning with Terraform
+- EC2-based Jenkins setup
+- Ansible configuration management
+- Jenkins Declarative Pipeline
+- GitHub webhook-triggered CI/CD
+- Maven build/test
+- Docker image creation and publishing
+- Kubernetes deployment
+- MongoDB StatefulSet and persistent storage
+- AWS LoadBalancer service
+- Prometheus metrics
+- Grafana dashboards
+- Secure Grafana access using SSH and Kubernetes port forwarding
+- Ansible Vault for protected configuration
+
+## CI/CD Flow
+
+```text
+Git push
+   ↓
+GitHub webhook
+   ↓
+Jenkins
+   ↓
+Checkout
+   ↓
+Maven build/test
+   ↓
+Docker image build
+   ↓
+Docker Hub push
+   ↓
+kubectl deployment
+   ↓
+Kubernetes
+   ↓
+Application available through AWS LoadBalancer
 ```
 
----
+The project documentation also verifies the deployed pods/services after the Jenkins job completes.
 
-###  Step 3: Start Containers via Docker Compose
+## Repository Structure
 
-```bash
-docker-compose up --build
+Use the actual repository structure as the source of truth. A typical presentation structure is:
+
+```text
+3-tier_Spring-Boot_Project/
+├── src/
+├── pom.xml
+├── Dockerfile
+├── Jenkinsfile
+├── Manifest.yml
+├── terraform/
+├── ansible/
+└── README.md
 ```
 
-> ⏱️ Wait a few seconds for the application and MongoDB to initialize.
+## 1. Provision AWS Infrastructure
 
----
+The project starts by provisioning the required AWS infrastructure with Terraform.
 
-## *Access the Application*:-
+Run:
 
-- 🔗 API Endpoint: [http://localhost:8080](http://localhost:8080)
-- 📔️ MongoDB: `localhost:27017`
+```bash
+terraform init
+terraform validate
+terraform plan
+terraform apply
+```
 
-You can interact with the backend using tools like:
+The original project documentation follows this exact Terraform workflow and then verifies the created resources.
 
-- 📬 Postman  
-- 🌀 Curl  
-- 📄 Swagger UI (if integrated)
+> Never commit AWS access keys or secret keys to GitHub. For a production implementation, prefer IAM roles/short-lived credentials.
 
----
+## 2. Configure the Jenkins Environment with Ansible
 
-✅ You're all set! Happy coding! 🙌
+Install Ansible on the Jenkins EC2 host:
 
-# **Contributing**
+```bash
+sudo apt update
+sudo apt install ansible -y
+ansible --version
+```
 
-We welcome contributions, feedback, and feature ideas! Here's how you can get involved:
+The project uses an Ansible inventory and playbook and demonstrates Ansible Vault for protected values.
 
-1.  **Fork the Repository**  
-   Click on the fork button to create your own copy.
+Validate the playbook:
 
-2.  **Create a New Branch**  
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
+```bash
+ansible-playbook -i inventory.ini playbook.yml --ask-vault-pass --syntax-check
+```
 
-3.  **Make Your Changes**  
-   Improve the code, add features, or fix bugs.
+Execute:
 
-4.  **Commit Your Changes**  
-   ```bash
-   git commit -m "Add: a short meaningful commit message"
-   ```
+```bash
+ansible-playbook -i inventory.ini playbook.yml --ask-vault-pass
+```
 
-5.  **Push to GitHub**  
-   ```bash
-   git push origin feature/your-feature-name
-   ```
+## 3. Configure Jenkins
 
-6.  **Open a Pull Request**  
-   Navigate to your repo on GitHub and open a PR. Describe your changes and reference any related issues.
+Configure Java and Maven under:
 
-Thanks for helping improve this project! 💙
+```text
+Manage Jenkins → Tools
+```
 
->This project is licensed under the [MIT License](LICENSE).
+Add Docker Hub credentials under:
+
+```text
+Manage Jenkins → Credentials
+```
+
+Use the Jenkins credential ID in the Jenkinsfile rather than hard-coding the token/password.
+
+Create the pipeline:
+
+```text
+Jenkins → New Item → Pipeline
+```
+
+Configure the GitHub repository and use the repository's `Jenkinsfile`.
+
+## 4. Configure EKS/Kubernetes Access
+
+The documented setup configures AWS/EKS access from the Jenkins server.
+
+Verify AWS identity:
+
+```bash
+aws sts get-caller-identity
+```
+
+Update kubeconfig:
+
+```bash
+aws eks update-kubeconfig   --region eu-north-1   --name devops-eks
+```
+
+Verify:
+
+```bash
+kubectl get nodes
+```
+
+The Jenkins user/process must be able to execute `kubectl` successfully before the deployment stage can work.
+
+## 5. Kubernetes Deployment
+
+Verify the application:
+
+```bash
+kubectl get pods
+kubectl get svc
+kubectl get statefulsets
+kubectl get pvc
+```
+
+The application is exposed using a Kubernetes LoadBalancer service.
+
+Check the actual external port with:
+
+```bash
+kubectl get svc
+```
+
+Then use the AWS LoadBalancer hostname/address.
+
+> Check the Service manifest for the actual external port. Do not assume the external port is always 8080.
+
+## 6. Monitoring
+
+The project uses Prometheus for metrics and Grafana for dashboards.
+
+Grafana is intentionally kept private in the documented setup.
+
+On the Jenkins server:
+
+```bash
+kubectl port-forward svc/grafana 3000:3000
+```
+
+From your local machine, create the SSH tunnel:
+
+```bash
+ssh -i <key.pem>   -L 3000:localhost:3000   ubuntu@<JENKINS_PUBLIC_IP>
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+Configure Prometheus as the Grafana data source.
+
+Example PromQL queries used in the project:
+
+```promql
+jvm_memory_used_bytes
+```
+
+```promql
+up
+```
+
+```promql
+system_cpu_usage
+```
+
+```promql
+rate(http_server_requests_seconds_count[5m])
+```
+
+These can be used for JVM memory, availability, CPU and HTTP request-rate panels.
+
+## 7. GitHub Webhook
+
+In GitHub:
+
+```text
+Repository → Settings → Webhooks → Add webhook
+```
+
+Payload URL:
+
+```text
+https://<JENKINS_HOST>/github-webhook/
+```
+
+In Jenkins, enable:
+
+```text
+GitHub hook trigger for GITScm polling
+```
+
+After this, a push to GitHub triggers the pipeline automatically.
+
+## Security Notes
+
+This is a practice/portfolio project. For production, improve it by:
+
+- using IAM roles instead of static AWS keys
+- storing Docker credentials in Jenkins Credentials
+- keeping Ansible secrets in Ansible Vault
+- using Kubernetes Secrets/AWS Secrets Manager for application secrets
+- avoiding public SSH access where possible
+- keeping Grafana private
+- using least-privilege IAM
+- adding image scanning with Trivy
+- adding SonarQube quality gates
+- adding readiness/liveness probes and resource limits
+
+## Future Improvements
+
+1. Amazon ECR instead of Docker Hub
+2. IAM roles/IRSA instead of static credentials
+3. Trivy image scanning
+4. SonarQube quality gates
+5. JaCoCo coverage thresholds
+6. AWS Secrets Manager integration
+7. Kubernetes readiness/liveness probes
+8. CPU/memory requests and limits
+9. HPA
+10. Helm/Kustomize
+11. GitOps with Argo CD
+12. Remote Terraform state in S3 with locking
+13. Centralized logging
+14. Separate dev/stage/prod environments
