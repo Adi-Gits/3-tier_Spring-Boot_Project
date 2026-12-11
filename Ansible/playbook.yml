@@ -1,0 +1,154 @@
+---
+- name: Configure Jenkins Server
+  hosts: jenkins
+  become: true
+
+  vars_files:
+    - vault.yml
+
+  tasks:
+    # -------------------------
+    # System
+    # -------------------------
+    - name: Update apt packages
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    # -------------------------
+    # Required Packages
+    # -------------------------
+    - name: Install required packages
+      apt:
+        name:
+          - openjdk-21-jdk
+          - maven
+          - docker.io
+          - git
+          - awscli
+        state: present
+
+    # -------------------------
+    # Docker
+    # -------------------------
+    - name: Start Docker
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add ubuntu user to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
+
+    - name: Add jenkins user to docker group
+      user:
+        name: jenkins
+        groups: docker
+        append: yes
+
+    # -------------------------
+    # kubectl
+    # -------------------------
+    - name: Install kubectl
+      get_url:
+        url: https://dl.k8s.io/release/v1.34.2/bin/linux/amd64/kubectl
+        dest: /usr/local/bin/kubectl
+        mode: '0755'
+
+    # -------------------------
+    # Jenkins Repository
+    # -------------------------
+    - name: Add Jenkins repository key
+      get_url:
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+        dest: /usr/share/keyrings/jenkins-keyring.asc
+        mode: '0644'
+
+    - name: Add Jenkins repository
+      apt_repository:
+        repo: "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/"
+        state: present
+
+    # -------------------------
+    # Jenkins
+    # -------------------------
+    - name: Install Jenkins
+      apt:
+        name: jenkins
+        state: present
+        update_cache: yes
+
+    - name: Start Jenkins
+      systemd:
+        name: jenkins
+        state: started
+        enabled: yes
+
+    # -------------------------
+    # AWS CLI Configuration
+    # -------------------------
+    - name: Create AWS directory for Jenkins
+      file:
+        path: /var/lib/jenkins/.aws
+        state: directory
+        owner: jenkins
+        group: jenkins
+        mode: '0700'
+
+    - name: Configure AWS credentials for Jenkins
+      copy:
+        dest: /var/lib/jenkins/.aws/credentials
+        owner: jenkins
+        group: jenkins
+        mode: '0600'
+        content: |
+          [default]
+          aws_access_key_id = {{ aws_access_key }}
+          aws_secret_access_key = {{ aws_secret_key }}
+
+    - name: Configure AWS region for Jenkins
+      copy:
+        dest: /var/lib/jenkins/.aws/config
+        owner: jenkins
+        group: jenkins
+        mode: '0600'
+        content: |
+          [default]
+          region = {{ aws_region }}
+          output = json
+
+    # -------------------------
+    # EKS kubeconfig
+    # -------------------------
+    - name: Create kubeconfig directory for Jenkins
+      file:
+        path: /var/lib/jenkins/.kube
+        state: directory
+        owner: jenkins
+        group: jenkins
+        mode: '0700'
+
+    # - name: Configure kubectl for EKS
+    #   become_user: jenkins
+    #   command:
+    #     cmd: aws eks update-kubeconfig --region {{ aws_region }} --name devops-eks
+    #   environment:
+    #     HOME: /var/lib/jenkins
+
+    - name: Configure kubectl for EKS
+      command:
+        cmd: aws eks update-kubeconfig --region {{ aws_region }} --name devops-eks
+      environment:
+        HOME: /var/lib/jenkins
+        AWS_SHARED_CREDENTIALS_FILE: /var/lib/jenkins/.aws/credentials
+
+    # -------------------------
+    # Restart Jenkins
+    # -------------------------
+    - name: Restart Jenkins
+      systemd:
+        name: jenkins
+        state: restarted
